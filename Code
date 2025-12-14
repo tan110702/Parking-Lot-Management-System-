@@ -1,0 +1,169 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct Parking
+{
+    int vehicleNo;
+    char owner[30];
+    int vip;               
+    struct Parking *next;
+};
+
+struct Parking *head = NULL;
+void parkVehicle();
+void removeVehicle();
+void display();
+void countVehicles();
+
+
+int main()
+{
+    int choice;
+
+    while (1)
+    {
+        printf("\n===== PARKING LOT MANAGEMENT SYSTEM =====");
+        printf("\n1. Park Vehicle");
+        printf("\n2. Remove Vehicle");
+        printf("\n3. Display Parked Vehicles");
+        printf("\n4. Count Vehicles");
+        printf("\n5. Exit");
+        printf("\nEnter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+        case 1:
+            parkVehicle();
+            break;
+        case 2:
+            removeVehicle();
+            break;
+        case 3:
+            display();
+            break;
+        case 4:
+            countVehicles();
+            break;
+        case 5:
+            printf("\nExiting... Thank You!");
+            exit(0);
+        default:
+            printf("\nInvalid choice!");
+        }
+    }
+}
+
+void parkVehicle()
+{
+    struct Parking *newNode, *temp;
+    newNode = (struct Parking *)malloc(sizeof(struct Parking));
+
+    printf("\nEnter Vehicle Number: ");
+    scanf("%d", &newNode->vehicleNo);
+
+    printf("Enter Owner Name: ");
+    scanf("%s", newNode->owner);
+
+    printf("VIP Vehicle? (1 = Yes, 0 = No): ");
+    scanf("%d", &newNode->vip);
+
+    newNode->next = NULL;
+
+    /* VIP vehicle inserted at beginning */
+    if (head == NULL || newNode->vip == 1)
+    {
+        newNode->next = head;
+        head = newNode;
+    }
+    else
+    {
+        temp = head;
+        while (temp->next != NULL)
+            temp = temp->next;
+
+        temp->next = newNode;
+    }
+
+    printf("\nVehicle Parked Successfully!");
+}
+
+void removeVehicle()
+{
+    int vno;
+    struct Parking *temp, *prev = NULL;
+
+    if (head == NULL)
+    {
+        printf("\nParking Lot is Empty!");
+        return;
+    }
+
+    printf("\nEnter Vehicle Number to Remove: ");
+    scanf("%d", &vno);
+
+    temp = head;
+
+    /* If first vehicle matches */
+    if (temp->vehicleNo == vno)
+    {
+        head = temp->next;
+        free(temp);
+        printf("\nVehicle Removed Successfully!");
+        return;
+    }
+
+    while (temp != NULL && temp->vehicleNo != vno)
+    {
+        prev = temp;
+        temp = temp->next;
+    }
+
+    if (temp == NULL)
+    {
+        printf("\nVehicle Not Found!");
+        return;
+    }
+
+    prev->next = temp->next;
+    free(temp);
+    printf("\nVehicle Removed Successfully!");
+}
+
+void display()
+{
+    struct Parking *temp;
+
+    if (head == NULL)
+    {
+        printf("\nNo Vehicles Parked!");
+        return;
+    }
+
+    printf("\n--- Parked Vehicles ---\n");
+    temp = head;
+
+    while (temp != NULL)
+    {
+        printf("Vehicle No: %d | Owner: %s | Type: %s\n",
+               temp->vehicleNo,
+               temp->owner,
+               temp->vip ? "VIP" : "Normal");
+        temp = temp->next;
+    }
+}
+
+void countVehicles()
+{
+    int count = 0;
+    struct Parking *temp = head;
+
+    while (temp != NULL)
+    {
+        count++;
+        temp = temp->next;
+    }
+
+    printf("\nTotal Vehicles Parked: %d", count);
+}
